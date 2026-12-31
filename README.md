@@ -6,7 +6,20 @@
 >
 > WebGPU를 지원하는 최신 Chrome, Edge, Safari에서 별도 설치 없이 바로 걸어 다닐 수 있습니다. (첫 로딩에서 몇 초 동안 빛을 계산합니다.)
 
+![용구아문 노을](./docs/screenshots/yongguamun.jpg)
+
 Three.js(WebGPU/TSL)로 만든 1인칭 실시간 장면입니다. 용인 한국민속촌에 실제로 있는 **관아 구역과 그 앞 공연장**을 그대로 옮기고, 계절과 시간만 눈이 막 그친 겨울 저녁으로 바꿨습니다. 용구아문(문루)을 지나 가운데 마당, 징원문, 동헌 앞까지 걸어 들어갈 수 있고, 반대쪽으로는 정자를 지나 둥근 야외 공연장으로 내려갈 수 있습니다.
+
+## 스크린샷
+
+| ![징원문](./docs/screenshots/jingwonmun.jpg) | ![동헌](./docs/screenshots/dongheon.jpg) |
+| :---: | :---: |
+| 징원문(澄源門)과 가운데 마당 | 동헌(東軒)과 형틀 마당 |
+| ![정자와 보름달](./docs/screenshots/pavilion.jpg) | ![야외 공연장](./docs/screenshots/arena.jpg) |
+| 정자(亭子) 위로 떠오른 보름달 | 돌 객석이 둘러싼 야외 공연장 |
+
+![블루아워의 용구아문](./docs/screenshots/bluehour.jpg)
+*`T` 키로 노을과 블루아워를 전환한 모습*
 
 ## 실제와 같은 점, 다른 점
 

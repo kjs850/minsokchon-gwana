@@ -6,7 +6,20 @@
 >
 > Walk around directly in a current version of Chrome, Edge, or Safari with WebGPU support—no installation required. (Light tracing takes a few seconds on initial load.)
 
+![Yongguamun Gate at sunset](./docs/screenshots/yongguamun.jpg)
+
 A real-time first-person 3D scene built with Three.js (WebGPU/TSL). It recreates the real **government office quarter (Gwana) and performance ground** of the Korean Folk Village in Yongin, changing only the season and time of day to a winter evening just after snowfall. You can walk through Yongguamun Gate into the middle yard, past Jingwonmun Gate to Dongheon (the main hall), or head the other way past the pavilion down into the round open-air performance ground.
+
+## Screenshots
+
+| ![Jingwonmun Gate](./docs/screenshots/jingwonmun.jpg) | ![Dongheon, the main hall](./docs/screenshots/dongheon.jpg) |
+| :---: | :---: |
+| Jingwonmun Gate (澄源門) & middle yard | Dongheon (東軒) & court yard |
+| ![Pavilion and full moon](./docs/screenshots/pavilion.jpg) | ![Performance ground](./docs/screenshots/arena.jpg) |
+| Full moon rising over the pavilion (亭子) | Round open-air performance ground |
+
+![Yongguamun Gate at blue hour](./docs/screenshots/bluehour.jpg)
+*Press `T` to switch between sunset and blue hour.*
 
 ## What Matches Reality & What Differs
 

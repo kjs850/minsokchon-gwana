@@ -6,7 +6,20 @@
 >
 > WebGPU に対応した最新の Chrome・Edge・Safari があれば、インストール不要ですぐに歩けます。（初回読み込み時に光の計算で数秒かかります。）
 
+![夕焼けの龍駒衙門](./docs/screenshots/yongguamun.jpg)
+
 Three.js（WebGPU/TSL）で制作した一人称のリアルタイム 3D シーンです。韓国・龍仁の**韓国民俗村に実在する官衙（役所）区画と前の公演場**をそのまま再現し、季節と時間だけを雪あがりの冬の夕方に変えました。龍駒衙門（門楼）をくぐって中庭、澄源門、東軒の前まで歩けるほか、反対側では東屋を通って円形の野外公演場へ下りることができます。
+
+## スクリーンショット
+
+| ![澄源門](./docs/screenshots/jingwonmun.jpg) | ![東軒](./docs/screenshots/dongheon.jpg) |
+| :---: | :---: |
+| 澄源門と中庭 | 東軒と刑具の庭 |
+| ![東屋と満月](./docs/screenshots/pavilion.jpg) | ![野外公演場](./docs/screenshots/arena.jpg) |
+| 東屋（亭子）の上に昇る満月 | 石の客席に囲まれた野外公演場 |
+
+![ブルーアワーの龍駒衙門](./docs/screenshots/bluehour.jpg)
+*`T` キーで夕焼けとブルーアワーを切り替えた様子。*
 
 ## 実物と同じ点・異なる点
 

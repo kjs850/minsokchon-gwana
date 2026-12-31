@@ -6,7 +6,20 @@
 >
 > 无需安装，使用支持 WebGPU 的最新版 Chrome、Edge 或 Safari 即可直接漫游。（首次加载会花几秒钟进行光线计算。）
 
+![晚霞中的龙驹衙门](./docs/screenshots/yongguamun.jpg)
+
 使用 Three.js（WebGPU/TSL）制作的实时第一人称 3D 场景。场景按原样还原了韩国龙仁**韩国民俗村的官衙区及前方露天演出场**，只把季节与时间改为了雪后初晴的冬日傍晚。你可以穿过龙驹衙门（门楼），经中院与澄源门走到东轩前，也可以向另一侧经过亭子下到圆形露天演出场。
+
+## 场景截图
+
+| ![澄源门](./docs/screenshots/jingwonmun.jpg) | ![东轩](./docs/screenshots/dongheon.jpg) |
+| :---: | :---: |
+| 澄源门与中院 | 东轩与陈列刑具的院子 |
+| ![亭子与满月](./docs/screenshots/pavilion.jpg) | ![露天演出场](./docs/screenshots/arena.jpg) |
+| 亭子上方升起的满月 | 石砌看台环绕的露天演出场 |
+
+![蓝调时刻的龙驹衙门](./docs/screenshots/bluehour.jpg)
+*按 `T` 键在晚霞与蓝调时刻之间切换。*
 
 ## 与真实场景的异同
 
