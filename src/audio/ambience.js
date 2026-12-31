@@ -1,0 +1,31 @@
+// Sounds of the place, synthesised: winter wind, bare trees on the hill, wood fire, footsteps on snow, wet earth, stone and boards.
+import { PLATFORMS, FLIGHTS, RAMP, STAGE, ARENA, PLACE, HALL } from '../core/layout.js'; import { snowDepth } from '../ground/fields.js';
+const within = (r, x, z, m = 0) => x > r.x0 - m && x < r.x1 + m && z > r.z0 - m && z < r.z1 + m, PV = { x0: PLACE.pavilion.x0, x1: PLACE.pavilion.x1, z0: PLACE.pavilion.z[0], z1: PLACE.pavilion.z[3] }, SG = { x0: STAGE.x - STAGE.w / 2, x1: STAGE.x + STAGE.w / 2, z0: STAGE.z0, z1: STAGE.z1 };
+export class Ambience {
+  constructor(music, { fire } = {}) { this.m = music; this.fire = fire || null; this.step = 0; this.n = 0; }
+  _boot(c) {
+    this.c = c; const g = (v, to) => { const n = c.createGain(); n.gain.value = v; n.connect(to); return n; }, f = (type, fr, q, to) => { const n = c.createBiquadFilter(); n.type = type; n.frequency.value = fr; n.Q.value = q; n.connect(to); return n; }; const out = this.out = g(1, this.m.fxOut || c.destination);
+    const N = c.sampleRate * 4, buf = c.createBuffer(1, N, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < N; i++) d[i] = Math.random() * 2 - 1; for (let i = 0; i < 2000; i++) { const k = i / 2000; d[N - 2000 + i] = d[N - 2000 + i] * (1 - k) + d[i] * k; } this.noise = buf; const src = (rate = 1) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = rate; s.start(0, Math.random() * 3); return s; };
+    const pan = (to) => { const p = c.createStereoPanner(); p.connect(to); return p; };
+    // bare crowns on the hill behind the hall: a far, breathy rustle that comes and goes with the wind
+    this.treeP = pan(out); this.tree = g(0, this.treeP); src(.9).connect(f('bandpass', 1900, .7, g(.10, this.tree))); src(1.1).connect(f('bandpass', 3400, 1.2, g(.05, this.tree)));
+    // wind: slow swells
+    this.windG = g(.0, out); this.windF = f('bandpass', 320, .9, this.windG); src(.6).connect(this.windF); this.windH = g(0, out); src(.8).connect(f('bandpass', 1250, 5, this.windH));
+    // fire: soft roar, crackles are fired from update()
+    this.fireP = pan(out); this.fireG = g(0, this.fireP); src(.5).connect(f('lowpass', 210, .5, g(.32, this.fireG)));
+    this.g = g; this.f = f; this.nextCrack = 0;
+  }
+  _burst(t, dur, vol, type, fr, q, to, { att = .003, sweep = 0 } = {}) { const c = this.c, s = c.createBufferSource(), e = c.createGain(), b = c.createBiquadFilter(); s.buffer = this.noise; b.type = type; b.frequency.setValueAtTime(fr, t); if (sweep) b.frequency.exponentialRampToValueAtTime(fr * sweep, t + dur); b.Q.value = q; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(vol, t + att); e.gain.exponentialRampToValueAtTime(.0004, t + dur); s.connect(b).connect(e).connect(to); s.start(t, Math.random() * 3.5, dur + .05); }
+  foot(x, z, run) { const t = this.c.currentTime + .01, v = (run ? 1.25 : 1) * (.85 + Math.random() * .3), onFloor = (z >= RAMP.z0 && z <= RAMP.z1 && x >= RAMP.x0 && x <= RAMP.landing) || within(SG, x, z) || within(PV, x, z) || within(HALL, x, z), r = Math.hypot(x - ARENA.x, z - ARENA.z), stone = !onFloor && (PLATFORMS.some((p) => within(p, x, z)) || FLIGHTS.some((q) => within(q, x, z)) || (r > ARENA.r0 && r < ARENA.r1)); const o = this.out;
+    if (onFloor) { this._burst(t, .10, .30 * v, 'lowpass', 190, 2.5, o); this._burst(t, .05, .05 * v, 'bandpass', 900, 1.5, o); if (Math.random() < .16) { const c = this.c, q = c.createOscillator(), e = c.createGain(), fr = 330 + Math.random() * 160; q.type = 'sawtooth'; q.frequency.setValueAtTime(fr, t + .05); q.frequency.linearRampToValueAtTime(fr * 1.18, t + .22); e.gain.setValueAtTime(0, t + .05); e.gain.linearRampToValueAtTime(.006, t + .12); e.gain.linearRampToValueAtTime(0, t + .25); q.connect(this.f('bandpass', 1400, 4, e)); e.connect(o); q.start(t); q.stop(t + .3); } return; }
+    if (stone) { this._burst(t, .07, .14 * v, 'lowpass', 420, 1, o); this._burst(t, .06, .035 * v, 'highpass', 2600, .5, o); return; }
+    const d = snowDepth(x, z); if (d > .03) { const k = Math.min(1, d / .1); for (let i = 0; i < 9; i++) this._burst(t + i * .017 + Math.random() * .012, .05 + Math.random() * .05, (.045 + .06 * k) * v * (1 - i * .07), 'bandpass', 700 + Math.random() * 1500, 2.2, o); this._burst(t, .20, .12 * k * v, 'lowpass', 300, .8, o, { att: .03 }); } // dry snow squeaks and packs
+    else { this._burst(t, .11, .10 * v, 'lowpass', 340, .9, o); this._burst(t + .015, .09, .05 * v, 'bandpass', 1500, .8, o, { sweep: .5 }); } }
+  update(dt, camera, walker) {
+    const c = this.m.ctx; if (!c || c.state !== 'running') { this.last = Math.floor(walker.phase / Math.PI); return; } if (!this.c) this._boot(c); const t = c.currentTime, p = camera.position, set = (a, v, k = .15) => a.setTargetAtTime(v, t, k), yaw = walker.free ? 0 : walker.cy; const side = (x, z) => { const dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz) + .5; return Math.max(-.8, Math.min(.8, (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / l)); };
+    if ((this.k = (this.k || 0) + 1) % 6 === 0) { const T = performance.now() / 1000, inside = PLATFORMS.some((q) => within(q, p.x, p.z, -.6)) ? .6 : 1, w = (.5 + .5 * Math.sin(T * .23)) * (.6 + .4 * Math.sin(T * .071 + 2)); set(this.windG.gain, (.018 + .05 * w) * inside, .6); set(this.windF.frequency, 240 + 260 * w, .8); set(this.windH.gain, .006 * w * w * inside, .8); set(this.tree.gain, .5 * w * w * (.25 + .75 / (1 + Math.max(0, p.z + 40) / 22)), .9); set(this.treeP.pan, side(0, -70));
+      if (this.fire) { const [fx, fy, fz] = this.fire, df = Math.hypot(p.x - fx, p.y - fy, p.z - fz); this.near = 1 / (1 + (df / 2.3) ** 2); set(this.fireG.gain, .55 * this.near); set(this.fireP.pan, side(fx, fz)); } }
+    if (t > this.nextCrack) { this.nextCrack = t + Math.random() ** 2 * .55 + .03; const v = this.near || 0; if (v > .03) this._burst(t + .01, .012 + Math.random() * .03, (.08 + Math.random() ** 4 * .7) * v, 'bandpass', 900 + Math.random() * 3200, 1.2, this.fireP, { att: .0008 }); }
+    const s = Math.floor(walker.phase / Math.PI); if (s !== this.last) { this.last = s; if (walker.amp > .25) { this.foot(walker.pos.x, walker.pos.z, walker.amp > 1.05 || walker.keys.has('ShiftLeft')); this.n++; } }
+  }
+}

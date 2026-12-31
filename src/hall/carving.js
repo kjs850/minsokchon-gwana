@@ -1,0 +1,24 @@
+// Carved scroll board above the tie beams: tendrils and a flower in low relief, dark ground, greyed high parts. Drawn here, colour + normal map from one height field.
+import { makeCanvas, dataTexture, tileNoise, mulberry } from '../core/tex.js';
+import { mat } from '../core/materials.js';
+
+const srgb = (l) => 255 * (l <= .0031308 ? l * 12.92 : 1.055 * Math.pow(Math.max(0, l), 1 / 2.4) - .055), ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** normal map of any rectangular height field (not tileable at the borders) */
+export function normalRect(h, W, H, k = 1) {
+  const d = new Uint8Array(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = h[y * W + Math.max(0, x - 1)], b = h[y * W + Math.min(W - 1, x + 1)], c = h[Math.max(0, y - 1) * W + x], e = h[Math.min(H - 1, y + 1) * W + x]; const nx = (a - b) * k, ny = (c - e) * k, l = 1 / Math.hypot(nx, ny, 1), i = (y * W + x) * 4; d[i] = (nx * l * .5 + .5) * 255; d[i + 1] = (ny * l * .5 + .5) * 255; d[i + 2] = (l * .5 + .5) * 255; d[i + 3] = 255; } return dataTexture(d, W, H, { repeat: false });
+}
+let _c; /** UV 0..1 over one bay */
+export function carvedMat() {
+  if (_c) return _c; const W = 2048, H = 288, c = makeCanvas(W, H), x = c.getContext('2d', { willReadFrequently: true }), r = mulberry(5); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.lineCap = x.lineJoin = 'round';
+  const stroke = (pts, w0, w1, v = 1) => { for (let i = 0; i < pts.length - 1; i++) { const t = i / (pts.length - 1); x.lineWidth = w0 + (w1 - w0) * t; x.strokeStyle = `rgba(255,255,255,${v})`; x.beginPath(); x.moveTo(...pts[i]); x.lineTo(...pts[i + 1]); x.stroke(); } };
+  const spiral = (cx, cy, R, a0, dir, turns, w) => { const p = []; for (let i = 0; i <= 46; i++) { const t = i / 46, q = R * Math.pow(1 - t, .85) + 3, a = a0 + dir * t * turns * 6.283; p.push([cx + Math.cos(a) * q * 1.18, cy + Math.sin(a) * q]); } stroke(p, w, w * .55); x.fillStyle = '#fff'; x.beginPath(); x.arc(p[46][0], p[46][1], w * .8, 0, 7); x.fill(); };
+  const leaf = (X, Y, a, L, w) => { x.save(); x.translate(X, Y); x.rotate(a); x.fillStyle = '#e8e8e8'; x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(L * .3, -w, L * .75, -w * .7, L, 0); x.bezierCurveTo(L * .7, w * .25, L * .3, w * .6, 0, 0); x.fill(); x.strokeStyle = '#444'; x.lineWidth = 3; x.beginPath(); x.moveTo(L * .1, 0); x.quadraticCurveTo(L * .5, -w * .25, L * .9, -1); x.stroke(); x.restore(); };
+  const half = (s) => { x.save(); x.translate(W / 2, 0); x.scale(s, 1); const vine = []; for (let i = 0; i <= 120; i++) { const t = i / 120; vine.push([70 + t * 930, H / 2 + Math.sin(t * 6.283 * 2.05 + .4) * H * .20 * (1 - t * .15)]); } stroke(vine, 17, 10);
+    [[190, .30, 56, 1], [330, .70, 58, -1], [505, .30, 60, 1], [660, .71, 56, -1], [822, .31, 52, 1], [950, .69, 40, -1]].forEach(([X, v, R, d], i) => { const j = (r() - .5) * 10; spiral(X + j, H * v, R, d > 0 ? 2.3 : -2.3, d, 1.35, 13); leaf(X + 46, H * (v > .5 ? .30 : .72), v > .5 ? -.5 : .5, 74, 24); leaf(X - 40, H * (v > .5 ? .22 : .80), v > .5 ? 2.7 : -2.7, 52, 18); leaf(X + 88, H * (v > .5 ? .84 : .15), v > .5 ? .25 : -.25, 44, 15); }); x.restore(); };
+  half(1); half(-1); x.save(); x.translate(W / 2, H / 2); for (let k = 0; k < 8; k++) { x.rotate(6.283 / 8); x.fillStyle = k & 1 ? '#d8d8d8' : '#fff'; x.beginPath(); x.ellipse(46, 0, 38, 20, 0, 0, 7); x.fill(); x.strokeStyle = '#555'; x.lineWidth = 3; x.beginPath(); x.moveTo(20, 0); x.lineTo(74, 0); x.stroke(); } x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, 21, 0, 7); x.fill(); x.strokeStyle = '#333'; x.lineWidth = 4; x.beginPath(); x.arc(0, 0, 14, 0, 7); x.stroke(); x.restore();
+  x.strokeStyle = '#cfcfcf'; x.lineWidth = 13; x.strokeRect(16, 13, W - 32, H - 26);
+  const o = makeCanvas(W, H), y = o.getContext('2d', { willReadFrequently: true }); y.filter = 'blur(2.2px)'; y.drawImage(c, 0, 0); const d = y.getImageData(0, 0, W, H).data, n = tileNoise(512, 5, 6, 8), g = tileNoise(512, 32, 4, 9), h = new Float32Array(W * H), C = new Uint8Array(W * H * 4);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const q = j * W + i, up = d[q * 4] / 255, v = H - 1 - j, k = v * W + i, a = n[((j * 2) & 511) * 512 + ((i / 3 | 0) & 511)], f = g[((j * 3) & 511) * 512 + ((i / 7 | 0) & 511)], line = .5 + .5 * Math.sin(j * .55 + a * 14 + f * 3), hi = ss(.25, .8, up), worn = ss(.45, .75, a); const m = (.74 + f * .5) * (.84 + line * .24); h[k] = up * 7.5 + line * .5 + f * 1.4;
+    const lo = [.050, .038, .028], up2 = [.098 + worn * .05, .078 + worn * .048, .060 + worn * .045]; for (let e = 0; e < 3; e++) C[k * 4 + e] = srgb((lo[e] + (up2[e] - lo[e]) * hi) * m); C[k * 4 + 3] = 255; }
+  return (_c = mat({ name: 'carved', map: dataTexture(C, W, H, { srgb: true, repeat: false }), normalMap: normalRect(h, W, H, .8), roughness: .82, vertexColors: true }));
+}
